@@ -18,6 +18,7 @@
  */
 package org.apache.iceberg.aliyun;
 
+import com.aliyun.oss.ClientBuilderConfiguration;
 import java.io.Serializable;
 import java.util.Map;
 import org.apache.iceberg.relocated.com.google.common.collect.ImmutableMap;
@@ -76,11 +77,20 @@ public class AliyunProperties implements Serializable {
    */
   public static final String OSS_STAGING_DIRECTORY = "oss.staging-dir";
 
+  public static final String OSS_CONNECTION_TIMEOUT = "oss.connection-timeout";
+
+  public static final String OSS_CONNECTION_IDLE_TIMEOUT = "oss.connection-idle-timeout";
+
+  public static final String OSS_CONNECTION_SOCKET_TIMEOUT = "oss.connection-socket-timeout";
+
   private final String ossEndpoint;
   private final String accessKeyId;
   private final String accessKeySecret;
   private final String securityToken;
   private final String ossStagingDirectory;
+  private final long idleConnectionTime;
+  private final int connectionTimeout;
+  private final int socketTimeout;
 
   public AliyunProperties() {
     this(ImmutableMap.of());
@@ -92,6 +102,21 @@ public class AliyunProperties implements Serializable {
     this.accessKeyId = properties.get(CLIENT_ACCESS_KEY_ID);
     this.accessKeySecret = properties.get(CLIENT_ACCESS_KEY_SECRET);
     this.securityToken = properties.get(CLIENT_SECURITY_TOKEN);
+    this.idleConnectionTime =
+        PropertyUtil.propertyAsLong(
+            properties,
+            OSS_CONNECTION_IDLE_TIMEOUT,
+            ClientBuilderConfiguration.DEFAULT_IDLE_CONNECTION_TIME);
+    this.connectionTimeout =
+        PropertyUtil.propertyAsInt(
+            properties,
+            OSS_CONNECTION_TIMEOUT,
+            ClientBuilderConfiguration.DEFAULT_CONNECTION_TIMEOUT);
+    this.socketTimeout =
+        PropertyUtil.propertyAsInt(
+            properties,
+            OSS_CONNECTION_SOCKET_TIMEOUT,
+            ClientBuilderConfiguration.DEFAULT_SOCKET_TIMEOUT);
 
     this.ossStagingDirectory =
         PropertyUtil.propertyAsString(
@@ -116,5 +141,17 @@ public class AliyunProperties implements Serializable {
 
   public String ossStagingDirectory() {
     return ossStagingDirectory;
+  }
+
+  public long idleConnectionTime() {
+    return idleConnectionTime;
+  }
+
+  public int connectionTimeout() {
+    return connectionTimeout;
+  }
+
+  public int socketTimeout() {
+    return socketTimeout;
   }
 }

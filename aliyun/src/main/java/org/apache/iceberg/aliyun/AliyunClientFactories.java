@@ -18,6 +18,7 @@
  */
 package org.apache.iceberg.aliyun;
 
+import com.aliyun.oss.ClientBuilderConfiguration;
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
 import java.util.Map;
@@ -91,19 +92,26 @@ public class AliyunClientFactories {
           aliyunProperties,
           "Cannot create aliyun oss client before initializing the AliyunClientFactory.");
 
+      ClientBuilderConfiguration config = new ClientBuilderConfiguration();
+      config.setIdleConnectionTime(aliyunProperties.idleConnectionTime());
+      config.setConnectionTimeout(aliyunProperties.connectionTimeout());
+      config.setSocketTimeout(aliyunProperties.socketTimeout());
+
       if (Strings.isNullOrEmpty(aliyunProperties.securityToken())) {
         return new OSSClientBuilder()
             .build(
                 aliyunProperties.ossEndpoint(),
                 aliyunProperties.accessKeyId(),
-                aliyunProperties.accessKeySecret());
+                aliyunProperties.accessKeySecret(),
+                config);
       } else {
         return new OSSClientBuilder()
             .build(
                 aliyunProperties.ossEndpoint(),
                 aliyunProperties.accessKeyId(),
                 aliyunProperties.accessKeySecret(),
-                aliyunProperties.securityToken());
+                aliyunProperties.securityToken(),
+                config);
       }
     }
 
